@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projetos</title>
+<meta name="claude:search" content="Checklist compartilhado para organizar um dia de lazer, com abas de projetos, pessoas, itens para marcar e edição da lista. Visual sóbrio em azul-marinho.">
+<style>
+:root{--ink:#17332f;--muted:#61736e;--paper:#f5f7f1;--green:#1f6b59;--mint:#dceee5;--line:#e4eae3;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.hero{padding:54px 22px 76px;background:linear-gradient(135deg,#143d35,#287966);color:white;position:relative;overflow:hidden}
+.hero:after{content:"☀";position:absolute;font-size:220px;right:5%;top:-55px;opacity:.09}
+.wrap{width:min(940px,100% - 36px);margin:auto}
+.eyebrow{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#bce4d2;font-weight:800}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.02;margin:14px 0 12px;letter-spacing:-2px}
+.subtitle{color:#d8eee5;font-size:16px;max-width:540px;line-height:1.6}
+main{margin-top:-35px;position:relative;padding-bottom:48px}
+.progress-card{background:white;border-radius:20px;padding:20px 22px;box-shadow:0 12px 35px #17332f12;margin-bottom:22px}
+.progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:750}
+.progress-top span:last-child{color:var(--green);font-variant-numeric:tabular-nums}
+.track{height:9px;border-radius:20px;background:#e9efea;margin-top:14px;overflow:hidden}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#287966,#8bc7a8);border-radius:20px;transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.person{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 24px #17332f08}
+.person-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.avatar{width:44px;height:44px;border-radius:14px;background:var(--mint);display:grid;place-items:center;font-size:23px}
+h2{font-size:20px;margin:0;letter-spacing:-.4px}
+.role{font-size:12px;color:var(--muted);margin:3px 0 18px}
+.items{display:grid;gap:12px}
+label{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer;color:#344b45}
+input{appearance:none;width:18px;height:18px;flex:none;border:1.7px solid #a8b9af;border-radius:6px;margin:0;cursor:pointer;background:white}
+input:checked{background:var(--green);border-color:var(--green)}
+input:checked:after{content:"✓";display:block;color:white;font-size:13px;text-align:center;line-height:16px;font-weight:800}
+label:has(input:checked) span{text-decoration:line-through;color:#8a9991}
+.bottom{margin-top:20px;padding:24px;border-radius:20px;background:#e7f1e9;text-align:center}
+.bottom strong{display:block;font-size:17px;margin-bottom:7px}
+.bottom p{margin:0;color:#536d62;font-size:14px;line-height:1.6}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+button{border:0;border-radius:999px;padding:11px 18px;font-weight:750;cursor:pointer;font-size:13px}
+.primary{background:var(--green);color:white}
+.secondary{background:white;color:var(--green);border:1px solid #c9dbce}
+footer{text-align:center;color:#82918a;font-size:12px;padding:0 18px 28px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.hero{padding-top:42px}.person{padding:20px}.wrap{width:min(100% - 28px,540px)}}
+@media print{.actions{display:none}.hero{padding:30px}.person,.progress-card{box-shadow:none}}
+.hero:after{content:none}
+.hero .wrap{position:relative;min-height:220px}
+.hero h1,.hero .subtitle,.hero .eyebrow{position:relative;z-index:1}
+.cena{position:absolute;right:0;bottom:-30px;width:min(40%,370px)}
+.capa{display:flex;justify-content:space-around;font-size:36px;padding:14px;border-radius:16px;margin:-8px -8px 16px;background:#fff0d9}
+.person:nth-child(2) .capa{background:#fde5e0}.person:nth-child(3) .capa{background:#dff1f5}
+.item{display:flex;gap:8px;align-items:center}.item label{flex:1}
+.icone{font-size:20px;width:26px;text-align:center;flex:none}
+.campo{width:100%;min-width:0;font:inherit;color:inherit;border:1px dashed #9fb8ab;border-radius:8px;padding:6px 8px;background:#fbfdfb}
+.remover{background:#fde5e0;color:#a23c29;padding:6px 10px}
+.adicionar{margin-top:14px;width:100%}
+.toolbar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px;flex-wrap:wrap}
+@media(max-width:720px){.cena{position:static;display:block;width:100%;max-width:340px;margin:0 auto 12px}}
+@media print{.toolbar,.cena{display:none}}
+.abas{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding:8px;background:white;border-radius:999px;box-shadow:0 8px 24px #17332f12}
+.abas button{white-space:nowrap;flex:none;background:var(--mint);color:var(--green)}
+.abas button[aria-pressed=true]{background:var(--green);color:white}
+#projeto{display:flex;gap:8px;margin-bottom:14px}
+#projeto[hidden]{display:none}
+.person .remover.pessoa{margin-top:8px;width:100%}
+@media print{.abas,#projeto,.adicionar,.remover{display:none}}
+/* visual profissional */
+:root{--ink:#1b2430;--muted:#667085;--paper:#f6f7f9;--green:#1f4e79;--mint:#e8eef5;--line:#e1e5ea}
+.hero{background:#17304d;padding:36px 22px 68px}
+.hero .wrap{min-height:170px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1px}
+.eyebrow,.subtitle{color:#c5d3e3}
+.cena{filter:grayscale(1);opacity:.22;bottom:-32px;width:min(32%,300px)}
+.progress-card,.person,.bottom,.abas{border-radius:10px;box-shadow:0 1px 3px #1b243014;border:1px solid var(--line)}
+.bottom{background:white}.bottom p,label{color:#475467}
+.avatar{border-radius:50%;font-size:14px;font-weight:700;color:var(--green)}
+.person{border-top:3px solid var(--green)}
+button,.campo{border-radius:6px}
+input[type=checkbox]{border-radius:4px;border-color:#98a2b3}
+.track{background:var(--mint)}.bar{background:var(--green)}
+.secondary{border-color:#c6ced9}
+.remover{background:#fbeaea;color:#9b2c2c}
+footer{color:var(--muted)}
+@media(max-width:720px){.cena{display:none}.hero .wrap{min-height:0}}
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#status{font-size:13px;color:var(--muted);margin:10px 0 0}
+body.carregando main{pointer-events:none;opacity:.6}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <svg class="cena" viewBox="0 0 360 260" aria-hidden="true">
+<circle cx="270" cy="62" r="38" fill="#ffd66b"/>
+<path d="M40 60q12-12 24 0q12-12 24 0M110 34q9-9 18 0q9-9 18 0" fill="none" stroke="#e8f6ef" stroke-width="3" stroke-linecap="round"/>
+<path d="M0 160q45-18 90 0t90 0t90 0t90 0v100H0z" fill="#57b6c2"/>
+<path d="M0 188q45-14 90 0t90 0t90 0t90 0v72H0z" fill="#8fd3d0"/>
+<path d="M0 218q180-40 360 0v42H0z" fill="#f3dca5"/>
+<path d="M118 126l20 112" stroke="#7a5a43" stroke-width="6" stroke-linecap="round"/>
+<path d="M45 140q60-90 144-27q-18-9-35 9q-19-17-38 3q-18-14-36 7q-17-9-35 8z" fill="#ef7b63"/>
+<path d="M82 133q10-37 36-50q22 15 36 39q-19-17-38 3q-18-14-34 8z" fill="#fff1df"/>
+<path d="M175 230l88-12l34 22l-90 13z" fill="#fff1df"/>
+<path d="M196 229l88 14M214 225l30 25" stroke="#ef7b63" stroke-width="4"/>
+<circle cx="312" cy="218" r="19" fill="#fff"/><path d="M312 199q-20 19 0 38M312 199q20 19 0 38" fill="none" stroke="#ef7b63" stroke-width="7"/>
+</svg>
+    <div class="eyebrow">Planejamento • Checklist</div>
+    <h1>Dia de lazer<br>sem esquecer nada.</h1>
+    <div class="subtitle">Tudo organizado, cada pessoa com sua missão. Marque os itens conforme forem separados!</div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="progress-card" aria-live="polite">
+    <div class="progress-top"><span>Progresso da organização</span><span id="count">0 de 10 itens</span></div>
+    <div class="track"><div class="bar" id="bar"></div></div>
+    <p id="status">Carregando...</p>
+  </section>
+  <nav class="abas" id="abas" aria-label="Projetos"></nav>
+  <div id="projeto" hidden></div>
+  <div class="toolbar">
+    <button class="secondary" id="desfazer" hidden>Desfazer exclusão</button>
+    <button class="primary" id="editar">Editar lista</button>
+  </div>
+  <section class="grid" id="grid"></section>
+  <button class="secondary adicionar" id="novaPessoa" hidden>+ Adicionar pessoa</button>
+  <section class="bottom">
+    <strong>Antes de sair, confira a lista</strong>
+    <p>Cada pessoa é responsável por conferir e levar os itens listados em seu nome.</p>
+    <div class="actions">
+      <button class="secondary" id="reiniciar">Reiniciar marcações</button>
+    </div>
+  </section>
+</main>
+<footer>As alterações são salvas automaticamente.</footer>
+<script>
+// Dados compartilhados pelo link publicado; sem ele, ficam só neste navegador.
+const CHAVE='checklist-compartilhado';
+let n0=0;const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6)+(n0++);
+const pessoa=(nome,papel,itens,base)=>({nome,papel,itens:itens.map((texto,i)=>({id:base+i,texto}))});
+let dados={projetos:[{titulo:'Dia de lazer',lista:[
+ pessoa('Otávio','Itens principais',['Forro para areia','Carregador portátil','Água','Sanduíches','Moletom'],'o'),
+ pessoa('Paola','Lanches e diversão',['Barrinhas de cereais','Copos descartáveis','Responsável pelos jogos/entretenimento'],'p'),
+ pessoa('João','Bebidas e diversão',['02 refrigerantes','Jogos'],'j')]}]};
+let marcas={}, db=null, ativo=0, editando=false, excluido=null, timer=null, remoto=null, lista;
+const $=id=>document.getElementById(id), status=t=>$('status').textContent=t;
+try{ativo=+localStorage.getItem(CHAVE+'-aba')||0;}catch(e){}
+
+const filas={};
+function gravar(caminho,valor){ // uma gravação por vez em cada documento
+  filas[caminho]=(filas[caminho]||Promise.resolve()).then(()=>db.doc(caminho).set(valor()))
+    .then(()=>status('Salvo. Quem tem acesso vê as mesmas informações.'))
+    .catch(()=>status('Não foi possível salvar. Verifique a conexão e se você tem permissão para interagir.'));
+}
+function local(){try{localStorage.setItem(CHAVE,JSON.stringify({dados,marcas}));}catch(e){status('Este navegador não permitiu salvar.');}}
+function enviar(){timer=null;gravar('checklist/estrutura',()=>JSON.parse(JSON.stringify(dados)));}
+function salvar(){if(!db)return local();status('Salvando...');clearTimeout(timer);timer=setTimeout(enviar,500);}
+function marcar(id,feito){marcas[id]=feito;if(db){status('Salvando...');gravar('marcas/'+id,()=>({feito:marcas[id]}));}else local();}
+addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);enviar();}});
+
+const titulo=document.querySelector('h1'), tituloOriginal=titulo.innerHTML;
+function el(tag,classe,texto){const e=document.createElement(tag);if(classe)e.className=classe;if(texto!==undefined)e.textContent=texto;return e;}
+function campo(obj,chave,dica){const c=el('input','campo');c.type='text';c.value=obj[chave];c.placeholder=dica;c.setAttribute('aria-label',dica);c.oninput=()=>{obj[chave]=c.value;salvar();};return c;}
+function confirmar(botao,acao){botao.onclick=()=>{if(botao.dataset.ok)return acao();botao.dataset.ok=1;botao.textContent='Clique de novo para confirmar';};return botao;}
+function progresso(){
+  const todos=lista.flatMap(p=>p.itens), feitos=todos.filter(i=>marcas[i.id]).length;
+  $('count').textContent=`${feitos} de ${todos.length} itens`;
+  $('bar').style.width=`${todos.length?feitos/todos.length*100:0}%`;
+}
+function abrir(n){ativo=n;excluido=null;try{localStorage.setItem(CHAVE+'-aba',n);}catch(e){}desenhar();}
+function desenhar(){
+  if(!dados.projetos[ativo])ativo=0;
+  const atual=dados.projetos[ativo];atual.lista=atual.lista||[];lista=atual.lista;
+  if(atual.titulo==='Dia de lazer')titulo.innerHTML=tituloOriginal;else titulo.textContent=atual.titulo||'Sem nome';
+  const abas=$('abas');abas.textContent='';
+  dados.projetos.forEach((p,n)=>{const b=el('button','',p.titulo||'Sem nome');b.setAttribute('aria-pressed',n===ativo);b.onclick=()=>abrir(n);abas.append(b);});
+  const novo=el('button','','+ Novo projeto');
+  novo.onclick=()=>{dados.projetos.push({titulo:'Novo projeto',lista:[pessoa('Pessoa 1','Função',[],novoId())]});editando=true;salvar();abrir(dados.projetos.length-1);};
+  abas.append(novo);
+  const area=$('projeto');area.textContent='';area.hidden=!editando;
+  if(editando){
+    const nome=campo(atual,'titulo','Nome do projeto');nome.onchange=desenhar;area.append(nome);
+    if(dados.projetos.length>1)area.append(confirmar(el('button','remover','Excluir projeto'),()=>{dados.projetos.splice(ativo,1);salvar();abrir(0);}));
+  }
+  const grid=$('grid');grid.textContent='';
+  lista.forEach(p=>{
+    p.itens=p.itens||[];
+    const card=el('article','person'), topo=el('div','person-head'), itens=el('div','items');
+    topo.append(el('div','avatar',p.nome.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()),editando?campo(p,'nome','Nome'):el('h2','',p.nome));
+    const papel=editando?campo(p,'papel','Função'):el('div','',p.papel);papel.classList.add('role');
+    p.itens.forEach((item,n)=>{
+      const linha=el('div','item');
+      if(editando){
+        const x=el('button','remover','✕');x.setAttribute('aria-label','Excluir '+item.texto);
+        x.onclick=()=>{excluido={p,item,n};p.itens.splice(n,1);salvar();desenhar();};
+        linha.append(campo(item,'texto','Nome do item'),x);
+      }else{
+        const rotulo=el('label'), box=el('input');box.type='checkbox';box.checked=!!marcas[item.id];
+        box.onchange=()=>{marcar(item.id,box.checked);progresso();};
+        rotulo.append(box,el('span','',item.texto));linha.append(rotulo);
+      }
+      itens.append(linha);
+    });
+    card.append(topo,papel,itens);
+    if(editando){
+      const mais=el('button','secondary adicionar','+ Adicionar item');
+      mais.onclick=()=>{p.itens.push({id:novoId(),texto:''});salvar();desenhar();};
+      card.append(mais,confirmar(el('button','remover pessoa','Remover pessoa'),()=>{lista.splice(lista.indexOf(p),1);excluido=null;salvar();desenhar();}));
+    }
+    grid.append(card);
+  });
+  $('editar').textContent=editando?'Concluir edição':'Editar lista';
+  $('desfazer').hidden=!excluido;$('novaPessoa').hidden=!editando;
+  progresso();
+}
+$('editar').onclick=()=>{
+  if(editando){lista.forEach(p=>p.itens=p.itens.filter(i=>i.texto.trim()));excluido=null;salvar();}
+  editando=!editando;desenhar();
+};
+$('desfazer').onclick=()=>{const {p,item,n}=excluido;p.itens.splice(n,0,item);excluido=null;salvar();desenhar();};
+$('novaPessoa').onclick=()=>{lista.push(pessoa('Nova pessoa','Função',[],novoId()));salvar();desenhar();};
+$('reiniciar').onclick=()=>{lista.flatMap(p=>p.itens).filter(i=>marcas[i.id]).forEach(i=>marcar(i.id,false));desenhar();};
+
+// atualizações de outras pessoas, sem atrapalhar quem está digitando
+const digitando=()=>document.activeElement&&document.activeElement.type==='text';
+function aplicar(){if(digitando()||timer)return;if(remoto){dados=remoto;remoto=null;excluido=null;}desenhar();}
+addEventListener('focusout',()=>setTimeout(()=>{if(remoto)aplicar();},700));
+
+(async()=>{
+  document.body.classList.add('carregando');desenhar();
+  const pronto=()=>{document.body.classList.remove('carregando');};
+  try{db=window.claude?await window.claude.use('db'):null;}catch(e){db=null;}
+  if(!db){
+    try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){dados=s.dados;marcas=s.marcas;}}catch(e){}
+    status('As alterações ficam salvas apenas neste navegador.');
+    pronto();return desenhar();
+  }
+  const espera=setTimeout(()=>status('Ainda carregando. Verifique a conexão e reabra o link.'),10000);
+  let a=false,b=false;
+  const conferir=()=>{if(a&&b){clearTimeout(espera);pronto();}};
+  const erro=()=>status('Não foi possível carregar os dados. Reabra o link.');
+  db.doc('checklist/estrutura').onSnapshot(s=>{
+    if(s.exists)remoto=JSON.parse(JSON.stringify(s.data()));
+    a=a||s.exists||!(s.metadata&&s.metadata.fromCache);status('As informações são compartilhadas com quem tem acesso.');aplicar();conferir();
+  },erro);
+  db.collection('marcas').onSnapshot(q=>{
+    q.docs.forEach(d=>marcas[d.id]=d.data().feito);b=true;aplicar();conferir();
+  },erro);
+})();
+</script>
+</body>
+</html>
