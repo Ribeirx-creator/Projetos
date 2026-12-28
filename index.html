@@ -85,10 +85,37 @@ footer{color:var(--muted)}
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #status{font-size:13px;color:var(--muted);margin:10px 0 0}
 body.carregando main{pointer-events:none;opacity:.6}
+/* temas de fundo por projeto */
+body{--a:#17304d;--b:#2b5580;transition:background-color .4s}
+body .hero{background:linear-gradient(135deg,var(--a),var(--b));transition:background .4s}
+.hero>.wrap{z-index:1}
+.fundo{position:absolute;inset:-80px;pointer-events:none;opacity:.2;animation:deslizar 30s linear infinite;
+ background-image:radial-gradient(circle,#fff 2px,transparent 3px);background-size:40px 40px}
+@keyframes deslizar{to{transform:translate(40px,40px)}}
+body:not([data-tema=praia]) .cena{display:none}
+body[data-tema=praia]{--a:#123f5a;--b:#1d7287;background-color:#f2f7f8}
+[data-tema=praia] .fundo{background-image:radial-gradient(circle at 20px -6px,transparent 19px,#fff 20px,transparent 22px);animation-duration:14s}
+body[data-tema=festa]{--a:#38204f;--b:#6d3b78;background-color:#f8f5fa}
+[data-tema=festa] .fundo{opacity:.45;background-image:radial-gradient(circle,#f2c66d 3px,transparent 4px),radial-gradient(circle,#9fd8d0 2px,transparent 3px);background-position:0 0,20px 20px;animation-duration:12s}
+body[data-tema=viagem]{--a:#163a66;--b:#3c75ad;background-color:#f3f6fa}
+[data-tema=viagem] .fundo{background-image:repeating-linear-gradient(115deg,transparent 0 26px,#fff 26px 27px,transparent 27px 40px);background-size:auto}
+body[data-tema=natureza]{--a:#173b2c;--b:#3d6b4a;background-color:#f3f7f2}
+[data-tema=natureza] .fundo{background-image:radial-gradient(ellipse 6px 12px,#cfe8c5 90%,transparent)}
+body[data-tema=comida]{--a:#4a241c;--b:#94502f;background-color:#faf6f2}
+[data-tema=comida] .fundo{opacity:.35;background-image:radial-gradient(circle,#ffd28a 2px,transparent 4px);animation:subir 12s linear infinite}
+@keyframes subir{to{transform:translateY(-40px)}}
+body[data-tema=estudo]{--a:#262b5c;--b:#474f91;background-color:#f5f5fa}
+body[data-tema=trabalho]{--a:#1f2933;--b:#465564;background-color:#f4f5f6}
+[data-tema=estudo] .fundo,[data-tema=trabalho] .fundo{background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);opacity:.1}
+body[data-tema=treino]{--a:#3d1620;--b:#8c2f3f;background-color:#f9f4f5}
+[data-tema=treino] .fundo{background-image:repeating-linear-gradient(60deg,transparent 0 30px,#fff 30px 36px,transparent 36px 40px);background-size:auto;animation-duration:8s}
+@media(prefers-reduced-motion:reduce){.fundo{animation:none!important}}
+@media print{.fundo,#excluirProjeto{display:none}}
 </style>
 </head>
 <body>
 <header class="hero">
+  <div class="fundo" aria-hidden="true"></div>
   <div class="wrap">
     <svg class="cena" viewBox="0 0 360 260" aria-hidden="true">
 <circle cx="270" cy="62" r="38" fill="#ffd66b"/>
@@ -118,6 +145,7 @@ body.carregando main{pointer-events:none;opacity:.6}
   <div id="projeto" hidden></div>
   <div class="toolbar">
     <button class="secondary" id="desfazer" hidden>Desfazer exclusão</button>
+    <button class="remover" id="excluirProjeto">Excluir projeto</button>
     <button class="primary" id="editar">Editar lista</button>
   </div>
   <section class="grid" id="grid"></section>
@@ -166,6 +194,19 @@ function progresso(){
   $('bar').style.width=`${todos.length?feitos/todos.length*100:0}%`;
 }
 function abrir(n){ativo=n;excluido=null;try{localStorage.setItem(CHAVE+'-aba',n);}catch(e){}desenhar();}
+const TEMAS=[
+ ['festa',/festa|anivers|casamento|natal|ano novo|reveillon|confraterniz/],
+ ['viagem',/viag|viaj|ferias|voo|passeio|turismo|mala/],
+ ['natureza',/acamp|camping|trilha|sitio|fazenda|parque|piquenique|pesca/],
+ ['comida',/churras|jantar|almoco|cozinha|receita|compra|mercado|cafe|lanche/],
+ ['estudo',/estud|escola|faculdade|curso|prova|aula|tcc/],
+ ['trabalho',/trabalh|empresa|reuniao|escritorio|cliente|obra|reforma|mudanca/],
+ ['treino',/treino|academia|esporte|futebol|corrida|bike/],
+ ['praia',/praia|lazer|piscina|verao/]];
+function aplicarTema(t){
+  const nome=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  document.body.dataset.tema=(TEMAS.find(([,r])=>r.test(nome))||['padrao'])[0];
+}
 function desenhar(){
   if(!dados.projetos[ativo])ativo=0;
   const atual=dados.projetos[ativo];atual.lista=atual.lista||[];lista=atual.lista;
@@ -178,7 +219,6 @@ function desenhar(){
   const area=$('projeto');area.textContent='';area.hidden=!editando;
   if(editando){
     const nome=campo(atual,'titulo','Nome do projeto');nome.onchange=desenhar;area.append(nome);
-    if(dados.projetos.length>1)area.append(confirmar(el('button','remover','Excluir projeto'),()=>{dados.projetos.splice(ativo,1);salvar();abrir(0);}));
   }
   const grid=$('grid');grid.textContent='';
   lista.forEach(p=>{
@@ -209,6 +249,13 @@ function desenhar(){
   });
   $('editar').textContent=editando?'Concluir edição':'Editar lista';
   $('desfazer').hidden=!excluido;$('novaPessoa').hidden=!editando;
+  const ex=$('excluirProjeto');ex.textContent='Excluir projeto';delete ex.dataset.ok;
+  confirmar(ex,()=>{
+    dados.projetos.splice(ativo,1);
+    if(!dados.projetos.length)dados.projetos.push({titulo:'Novo projeto',lista:[pessoa('Pessoa 1','Função',[],novoId())]});
+    editando=false;salvar();abrir(0);
+  });
+  aplicarTema(atual.titulo);
   progresso();
 }
 $('editar').onclick=()=>{
